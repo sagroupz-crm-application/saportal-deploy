@@ -20,6 +20,7 @@ create_repo() {
   elif grep -q '"message":"Repository creation failed' /tmp/repo_resp.json 2>/dev/null || grep -q 'already exists' /tmp/repo_resp.json 2>/dev/null; then
     echo "    exists  $name"
   else echo "    FAILED($code) $name"; cat /tmp/repo_resp.json; return 1; fi
+  sleep 8   # pace creates to stay under GitHub's secondary rate limit
 }
 
 push_repo() {
@@ -34,7 +35,7 @@ push_repo() {
   fi
   git remote remove origin 2>/dev/null
   git remote add origin "https://github.com/designsagokul/$repo.git"
-  if git -c http.extraHeader="Authorization: Bearer $TOKEN" push -u origin main 2>&1 | tail -2; then
+  if git push "https://designsagokul:${TOKEN}@github.com/designsagokul/$repo.git" main:main 2>&1 | sed "s/${TOKEN}/***TOKEN***/g" | tail -1; then
     echo "    pushed $repo"
   else echo "    PUSH FAILED $repo"; return 1; fi
 }
@@ -64,15 +65,7 @@ out/
 *.tsbuildinfo"
 
 echo "==> Pushing mobile app"
-push_repo mobile-service saportal-mobile "node_modules/
-.env
-*.jks
-*.keystore
-android/app/build/
-android/build/
-dist/
-web-build/
-.expo/"
+echo "    skipped (user requested: no mobile code push)"
 
 echo "==> Pushing deploy bundle"
 push_repo deploy saportal-deploy "env/
