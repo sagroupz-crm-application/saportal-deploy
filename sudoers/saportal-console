@@ -1,0 +1,4 @@
+# Least privilege for the admin console: it may only touch saportal-* units
+# and read their journals. Install to /etc/sudoers.d/saportal-console
+# (chmod 440, owned by root).
+saportal ALL=(root) NOPASSWD: /usr/bin/systemctl start saportal-*, /usr/bin/systemctl stop saportal-*, /usr/bin/systemctl restart saportal-*, /usr/bin/systemctl show saportal-*, /usr/bin/journalctl -u saportal-*

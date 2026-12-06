@@ -1,0 +1,29 @@
+# Template unit for every Go service:  systemctl enable saportal@gateway
+# One unit runs one binary from /opt/saportal/<name>/ with its own .env and
+# working directory. Every service stays individually controllable:
+#   systemctl restart saportal@gateway
+#   journalctl -u saportal@gateway -f
+[Unit]
+Description=SA Portal %i service
+After=network-online.target saportal@dataservice.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=saportal
+Group=saportal
+WorkingDirectory=/opt/saportal/%i
+EnvironmentFile=/opt/saportal/%i/.env
+ExecStart=/opt/saportal/%i/bin/%i
+Restart=always
+RestartSec=3
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+# dataservice reaches Postgres on the loopback/LAN
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

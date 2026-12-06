@@ -1,0 +1,21 @@
+# Admin console — operations control center (port 8020, localhost only).
+[Unit]
+Description=SA Portal admin console
+After=network-online.target
+
+[Service]
+Type=simple
+User=saportal
+Group=saportal
+WorkingDirectory=/opt/saportal/admin-console
+EnvironmentFile=/opt/saportal/admin-console/.env
+Environment=CONSOLE_SUDO=sudo -n
+ExecStart=/opt/saportal/admin-console/bin/admin-console
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

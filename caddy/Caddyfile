@@ -1,0 +1,26 @@
+# SA Portal — Caddy reverse proxy
+# Replace portal.example.com with your real domain, then reload:
+#   systemctl reload caddy
+#
+# /api/*  -> gateway (Go microservices)        localhost:8080
+# /       -> Next.js web UI (standalone node)  localhost:3000
+#
+# NOTE: admin-console (:8020) is intentionally NOT exposed here.
+# Access it via SSH tunnel:  ssh -L 8020:localhost:8020 user@server
+
+portal.example.com {
+	encode zstd gzip
+
+	@api path /api/*
+	reverse_proxy @api localhost:8080
+
+	reverse_proxy localhost:3000
+
+	header {
+		-Server
+		-X-Powered-By
+		# Uncomment and set your real origins if the mobile app / other
+		# frontends call the API directly (gateway CORS also reads env).
+		# Access-Control-Allow-Origin "https://portal.example.com"
+	}
+}
