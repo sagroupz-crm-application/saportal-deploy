@@ -8,7 +8,7 @@
 # NOTE: admin-console (:8020) is intentionally NOT exposed here.
 # Access it via SSH tunnel:  ssh -L 8020:localhost:8020 user@server
 
-portal.example.com {
+saportal.sagroupz.com {
 	encode zstd gzip
 
 	@api path /api/*

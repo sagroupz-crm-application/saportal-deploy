@@ -17,7 +17,7 @@ mkdir -p "$DIST"
 
 export PATH="/c/Program Files/Go/bin:$PATH"
 
-GO_SERVICES="dataservice identity project tracking expense analytics notification timesheets leaves payroll ai operations admin-console"
+GO_SERVICES="gateway dataservice identity project tracking expense analytics notification timesheets leaves payroll ai operations admin-console"
 
 echo "==> [1/3] Cross-compiling Go services (linux/amd64)"
 for svc in $GO_SERVICES; do
@@ -28,7 +28,7 @@ for svc in $GO_SERVICES; do
 done
 
 echo "==> [2/3] Building web UI"
-(cd frontend-service && npm ci && NEXT_PUBLIC_API_URL="$DOMAIN" npm run build)
+(cd frontend-service && { [ -d node_modules ] || npm ci; } && NEXT_PUBLIC_API_URL="$DOMAIN" npm run build)
 
 echo "==> [3/3] Packing release tarball"
 rm -rf "$DIST/release"

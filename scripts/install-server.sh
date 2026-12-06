@@ -12,7 +12,7 @@
 # Usage:  sudo ./install-server.sh [DB_PASSWORD]
 set -euo pipefail
 
-DEPLOY_DIR="$(cd "$(dirname "$0")" && pwd)"
+DEPLOY_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DB_PASSWORD="${1:-}"
 DB_NAME="saportal"
 DB_USER="saportal"
@@ -66,6 +66,21 @@ SQL
     echo "    applying $(basename "$f")"
     sudo -u postgres psql -d "$DB_NAME" -v ON_ERROR_STOP=1 -f "$f"
   done
+  # Full privileges for the app role. Migrations run as the postgres
+  # superuser, so without this the app role owns nothing. BYPASSRLS keeps
+  # production behavior identical to dev (where the app connects as a
+  # superuser and org scoping is applied by the services, not the DB).
+  sudo -u postgres psql -d "$DB_NAME" -v ON_ERROR_STOP=1 <<'SQL'
+GRANT ALL PRIVILEGES ON DATABASE saportal TO saportal;
+GRANT ALL ON SCHEMA public TO saportal;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO saportal;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO saportal;
+GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO saportal;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO saportal;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO saportal;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO saportal;
+ALTER ROLE saportal BYPASSRLS;
+SQL
   echo "    Migrations complete. Update deploy/env/dataservice.env DATABASE_URL:"
   echo "    postgres://$DB_USER:$DB_PASSWORD@localhost:5432/$DB_NAME?sslmode=disable"
 fi

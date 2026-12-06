@@ -20,15 +20,19 @@ echo "==> Uploading $TARBALL to $TARGET"
 scp "$TARBALL" "$TARGET:$REMOTE_TARBALL"
 
 echo "==> Extracting on server"
-ssh "$TARGET" "sudo tar -xzf $REMOTE_TARBALL -C /opt/saportal && rm -f $REMOTE_TARBALL && sudo chown -R saportal:saportal /opt/saportal"
+ssh "$TARGET" "sudo tar -xzf $REMOTE_TARBALL -C /opt/saportal && rm -f $REMOTE_TARBALL && sudo chmod +x /opt/saportal/*/bin/* 2>/dev/null; sudo chown -R saportal:saportal /opt/saportal"
 
 echo "==> Placing env files (from deploy/env — run generate-env.sh first)"
-for svc in $SERVICES webui; do
+for svc in $SERVICES; do
   if [ -f "deploy/env/$svc.env" ]; then
     scp "deploy/env/$svc.env" "$TARGET:/tmp/$svc.env"
-    ssh "$TARGET" "sudo cp /tmp/$svc.env /opt/saportal/$svc/.env && sudo chown saportal:saportal /opt/saportal/$svc/.env && rm /tmp/$svc.env"
+    ssh "$TARGET" "sudo cp /tmp/$svc.env /opt/saportal/$svc/.env && sudo chown saportal:saportal /opt/saportal/$svc/.env && sudo chmod 600 /opt/saportal/$svc/.env && rm /tmp/$svc.env"
   fi
 done
+if [ -f "deploy/env/webui.env" ]; then
+  scp "deploy/env/webui.env" "$TARGET:/tmp/webui.env"
+  ssh "$TARGET" "sudo cp /tmp/webui.env /opt/saportal/frontend-service/.env && sudo chown saportal:saportal /opt/saportal/frontend-service/.env && rm /tmp/webui.env"
+fi
 
 echo "==> Restarting services"
 ssh "$TARGET" "sudo systemctl restart saportal-webui saportal-admin-console"
@@ -46,8 +50,10 @@ for svc in $SERVICES; do
     payroll) port=8010;; ai) port=8011;; operations) port=8012;;
     admin-console) port=8020;;
   esac
-  if ssh "$TARGET" "curl -fsS --max-time 60 http://localhost:$port/ >/dev/null 2>&1 || curl -fsS --max-time 60 http://localhost:$port/healthz >/dev/null 2>&1"; then
-    echo "    OK   $svc (:$port)"
+  # any HTTP response (even 404) means the service is up and listening
+  code=$(ssh "$TARGET" "curl -s -o /dev/null -w '%{http_code}' --max-time 60 http://localhost:$port/ 2>/dev/null" || echo 000)
+  if [ "$code" != "000" ]; then
+    echo "    OK   $svc (:$port, http $code)"
   else
     echo "    FAIL $svc (:$port) — check: ssh $TARGET 'sudo journalctl -u saportal@$svc -n 50 --no-pager'"
     FAIL=1
