@@ -78,6 +78,7 @@ AI_URL=http://localhost:8011
 OPERATIONS_URL=http://localhost:8012
 INTERNAL_TOKEN=$INTERNAL_TOKEN
 JWT_SECRET=$JWT_SECRET
+CORS_ALLOWED_ORIGINS=https://saportal.sagroupz.com
 EOF
 echo "  wrote $ENV_DIR/gateway.env"
 
