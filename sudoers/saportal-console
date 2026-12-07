@@ -1,4 +1,6 @@
-# Least privilege for the admin console: it may only touch saportal-* units
-# and read their journals. Install to /etc/sudoers.d/saportal-console
-# (chmod 440, owned by root).
-saportal ALL=(root) NOPASSWD: /usr/bin/systemctl start saportal-*, /usr/bin/systemctl stop saportal-*, /usr/bin/systemctl restart saportal-*, /usr/bin/systemctl show saportal-*, /usr/bin/journalctl -u saportal-*
+# Least privilege for the admin console: it may only touch saportal-* /
+# saportal@* units and read their journals.
+# Install to /etc/sudoers.d/saportal-console (chmod 440, owned by root).
+Cmnd_Alias SAPORTAL_SYSTEMCTL = /usr/bin/systemctl start saportal-*, /usr/bin/systemctl stop saportal-*, /usr/bin/systemctl restart saportal-*, /usr/bin/systemctl show saportal-*, /usr/bin/systemctl is-active saportal-*, /usr/bin/systemctl status saportal-*, /usr/bin/systemctl is-enabled saportal-*, /usr/bin/systemctl enable saportal-*, /usr/bin/systemctl disable saportal-*, /usr/bin/systemctl list-units saportal-*, /usr/bin/systemctl start saportal@*, /usr/bin/systemctl stop saportal@*, /usr/bin/systemctl restart saportal@*, /usr/bin/systemctl show saportal@*, /usr/bin/systemctl is-active saportal@*, /usr/bin/systemctl status saportal@*, /usr/bin/systemctl is-enabled saportal@*, /usr/bin/systemctl enable saportal@*, /usr/bin/systemctl disable saportal@*, /usr/bin/systemctl list-units saportal@*
+Cmnd_Alias SAPORTAL_JOURNAL = /usr/bin/journalctl -u saportal-*, /usr/bin/journalctl -u saportal@*
+saportal ALL=(root) NOPASSWD: SAPORTAL_SYSTEMCTL, SAPORTAL_JOURNAL
